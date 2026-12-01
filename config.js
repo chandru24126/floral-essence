@@ -14,5 +14,5 @@ window.CFG = {
     { img: "assets/ad2.jpg", title: "Return gift orders", sub: "Handmade florals for your function." },
     { img: "assets/ad3.jpg", title: "Shipping across the globe", sub: "Made in India, sent to your door." }
   ],
-  CATEGORIES: ["Baby headbands", "Hair clips", "Floral crowns", "Baby accessories"]
+ CATEGORIES: ["Baby Headbands", "Malli Strings", "Mom & Daughter", "Bridal Collection"]
 };
