@@ -76,6 +76,11 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 .pdp,.pdp .mt,.pdp .note{font-weight:700}
 .ir a:last-child svg{fill:var(--rose2);stroke:none}
 @media(min-width:900px){.sl{max-width:720px}}
+#ib{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #F3DDE4;border-radius:18px;padding:10px 8px 10px 12px;box-shadow:0 10px 30px rgba(163,34,75,.25);animation:up .35s ease-out}
+#ib img{width:44px;height:44px;border-radius:50%;flex:none}#ib .it{flex:1;min-width:0;display:flex;flex-direction:column;font-size:13px;line-height:1.25;font-weight:700}#ib .it strong{font-size:15px;color:var(--mar)}
+#ib .btn{min-height:40px;padding:0 18px;font-size:14px;animation:none}#ib .x{width:36px;height:36px;flex:none;border:0;background:none;font-size:26px;line-height:1;color:var(--mute);cursor:pointer;border-radius:50%}
+@keyframes up{from{transform:translateY(24px);opacity:0}}
+@media(min-width:900px){#ib{left:24px;right:auto;bottom:24px;max-width:420px}}
 @keyframes sw{50%{transform:rotate(12deg) scale(1.07)}}@keyframes pl{50%{box-shadow:0 0 0 9px rgba(200,49,95,.14)}}
 @keyframes fall{to{transform:translate(40px,115vh) rotate(320deg)}}@keyframes mv{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -235,9 +240,15 @@ if(window.QRCode)document.querySelectorAll('.qr:not([data-done])').forEach(e=>{e
 let dp=null;const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),inApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 const instBtn=()=>`<button class="b2 inst" onclick="installApp()" ${(dp||ios)&&!inApp()?'':'hidden'}>Install app</button>`;
 const showInst=()=>document.querySelectorAll('.inst').forEach(x=>x.hidden=!((dp||ios)&&!inApp()));
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;showInst()});
-window.addEventListener('appinstalled',()=>{dp=null;showInst()});
-async function installApp(){if(dp){dp.prompt();await dp.userChoice;dp=null;showInst()}else alert('On iPhone: tap the Share button in Safari, then choose "Add to Home Screen".')}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;showInst();setTimeout(showBanner,3000)});
+window.addEventListener('appinstalled',()=>{dp=null;showInst();hideBanner()});
+const instKey='fe_inst_later',instOK=()=>{try{return Date.now()-(+localStorage.getItem(instKey)||0)>7*864e5}catch(e){return true}};
+function hideBanner(later){const e=$('#ib');e&&e.remove();if(later)try{localStorage.setItem(instKey,Date.now())}catch(x){}}
+function showBanner(){if(inApp()||!instOK()||$('#ib'))return;const ua=navigator.userAgent,safariIos=!dp&&ios&&/safari/i.test(ua)&&!/crios|fxios|edgios/i.test(ua);if(!dp&&!safariIos)return;
+const d=document.createElement('div');d.id='ib';d.setAttribute('role','dialog');d.setAttribute('aria-label','Install the app');
+d.innerHTML=`<img src="${esc(C.LOGO)}" alt=""><div class="it"><strong>Install our app</strong><span>${dp?'Shop faster from your home screen.':'Tap the Share button, then Add to Home Screen.'}</span></div>${dp?'<button type="button" class="btn" onclick="installApp()">Install</button>':''}<button type="button" class="x" aria-label="Close" onclick="hideBanner(true)">&times;</button>`;document.body.appendChild(d)}
+if(ios)setTimeout(showBanner,4000);
+async function installApp(){hideBanner(true);if(dp){dp.prompt();await dp.userChoice;dp=null;showInst()}else alert('On iPhone: tap the Share button in Safari, then choose "Add to Home Screen".')}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 async function route(){const h=location.hash.slice(1)||'/',[path,qs]=h.split('?'),parts=path.split('/').filter(Boolean),key='/'+(parts[0]||''),q=new URLSearchParams(qs||'');
 $('#app').innerHTML=(V[key]||V['/'])(q,parts[1]);drawNav();showInst();ptot();initAds();if(location.hash.includes('f=1')){const e=$('#s');e&&e.focus()}else window.scrollTo(0,0)}
